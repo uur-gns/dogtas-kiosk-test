@@ -241,20 +241,33 @@ function renderVideo(videoUrl) {
         resetIdleTimer();
         if (navigateTo) transitionTo(navigateTo);
     };
-
-    document.querySelector('#go-back-button').addEventListener('click', () => closePopup(), { once: true });
-    document.querySelector('#go-home-button').addEventListener('click', () => closePopup(renderLandingPage), { once: true });
 }
 
 
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelector("#go-home-button").addEventListener('click', () => {
-        if (states.currentView === 'video') return;
+        if (states.currentView === 'video') {
+            // Eğer video açıksa, popup'ı kapat ve ana sayfaya dön
+            const overlay = document.querySelector('#video-popup');
+            if (overlay) overlay.remove();
+            document.querySelector('.site-header').classList.remove('on-top');
+            transitionTo(renderLandingPage);
+            return;
+        }
         transitionTo(renderLandingPage);
     });
 
     document.querySelector("#go-back-button").addEventListener('click', () => {
-        if (states.currentView === 'video') return;
+        if (states.currentView === 'video') {
+            // Eğer video açıksa, sadece popup'ı kapat ve bir önceki menüye dön
+            const overlay = document.querySelector('#video-popup');
+            if (overlay) overlay.remove();
+            document.querySelector('.site-header').classList.remove('on-top');
+            states.currentView = states.activeCollectionId ? "secondary" : "main";
+            resetIdleTimer();
+            return;
+        }
+
         if (states.currentView === 'secondary') {
             transitionTo(renderMainMenuPage);
         } else if (states.currentView === 'main') {
